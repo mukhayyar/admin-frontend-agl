@@ -95,6 +95,8 @@ export interface AppSubmission {
   scan_verdict?: string | null
   scan_status?: string | null
   scan_at?: string | null
+  flatpak_build_id?: number | null
+  flatpak_build_url?: string | null
 }
 
 export interface AdminStats {

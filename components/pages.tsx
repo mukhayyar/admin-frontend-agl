@@ -78,6 +78,7 @@ import {
   getConnectedAccounts,
   getGithubLinkUrl,
   listAdminApps,
+  purgeSubmissionBuild,
 } from '@/lib/api'
 import type { AuthUser, DevKey, AppSubmission, AdminStats, PlatformStats } from '@/lib/types'
 import type { ScanResult, ScanStatus, AdminUserProfile, ConnectedAccount, AdminAppListItem } from '@/lib/api'
@@ -633,6 +634,58 @@ export const SubmissionsListPage: React.FC = () => {
 
 // ── Scan Result Panel ────────────────────────────────────────────────────────
 
+function PurgeBuildButton({ buildId, onSuccess }: { buildId: number; onSuccess: () => void }) {
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [confirm, setConfirm] = useState(false)
+
+  async function handlePurge() {
+    setLoading(true)
+    setError(null)
+    try {
+      await purgeSubmissionBuild(buildId)
+      onSuccess()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Purge failed')
+    } finally {
+      setLoading(false)
+      setConfirm(false)
+    }
+  }
+
+  if (!confirm) {
+    return (
+      <button
+        onClick={() => setConfirm(true)}
+        className="w-full bg-orange-600 text-white px-4 py-2 rounded-lg font-medium text-sm hover:bg-orange-700 flex items-center justify-center gap-2 transition-colors"
+      >
+        <Trash2 size={14} /> Delete Build Repo
+      </button>
+    )
+  }
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-orange-700 font-medium">Permanently delete this build from flat-manager?</p>
+      {error && <p className="text-xs text-red-600">{error}</p>}
+      <div className="flex gap-2">
+        <button
+          onClick={handlePurge}
+          disabled={loading}
+          className="flex-1 bg-orange-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-orange-800 disabled:opacity-50 transition-colors"
+        >
+          {loading ? 'Purging…' : 'Confirm'}
+        </button>
+        <button
+          onClick={() => setConfirm(false)}
+          className="flex-1 bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function ScanResultPanel({ result }: { result: ScanResult }) {
   const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({})
 
@@ -1056,6 +1109,21 @@ export const SubmissionDetailsPage: React.FC = () => {
                   </dd>
                 </div>
               )}
+              {sub.flatpak_build_id != null && (
+                <div>
+                  <dt className="text-gray-400 text-xs mb-0.5">Build Repo</dt>
+                  <dd>
+                    <a
+                      href={`https://repo.agl-store.cyou/build-repo/${sub.flatpak_build_id}/`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-indigo-600 hover:underline text-xs flex items-center gap-1"
+                    >
+                      Build #{sub.flatpak_build_id} <ExternalLink size={10} />
+                    </a>
+                  </dd>
+                </div>
+              )}
             </dl>
           </div>
 
@@ -1147,6 +1215,27 @@ export const SubmissionDetailsPage: React.FC = () => {
                   </button>
                 </div>
               )}
+            </div>
+          )}
+
+          {/* Build Repo purge — shown when a flatpak build exists */}
+          {sub.flatpak_build_id != null && (
+            <div className="bg-white rounded-xl border border-orange-200 shadow-sm p-5 space-y-3">
+              <h2 className="font-semibold text-orange-700 flex items-center gap-2">
+                <Package size={16} /> Build Repo
+              </h2>
+              <p className="text-xs text-gray-500">
+                Build #{sub.flatpak_build_id} is stored in the flat-manager build repository.
+              </p>
+              <a
+                href={`https://repo.agl-store.cyou/build-repo/${sub.flatpak_build_id}/`}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full bg-orange-50 border border-orange-200 text-orange-700 px-4 py-2 rounded-lg font-medium text-sm hover:bg-orange-100 flex items-center justify-center gap-2 transition-colors"
+              >
+                View Build <ExternalLink size={14} />
+              </a>
+              <PurgeBuildButton buildId={sub.flatpak_build_id} onSuccess={() => setSub({ ...sub, flatpak_build_id: null, flatpak_build_url: null })} />
             </div>
           )}
 

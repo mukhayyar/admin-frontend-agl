@@ -439,6 +439,11 @@ export interface AdminAppListItem {
   revocation_reason: string | null
 }
 
+export async function purgeSubmissionBuild(buildId: number): Promise<void> {
+  const res = await apiFetch(`/admin/builds/${buildId}/purge`, { method: 'POST' })
+  if (!res.ok) throw new Error(`Purge failed: ${res.status}`)
+}
+
 export async function listAdminApps(params?: {
   status?: string
   search?: string
