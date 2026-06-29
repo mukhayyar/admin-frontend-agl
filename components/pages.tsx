@@ -128,7 +128,7 @@ function fmtDate(iso?: string) {
 export const LandingPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      <header className="bg-white border-b border-gray-200 px-8 py-5 flex items-center gap-3">
+      <header className="bg-white border-b border-gray-200 px-4 sm:px-8 py-5 flex items-center gap-3">
         <div className="flex gap-0.5">
           <div className="w-1.5 h-4 bg-indigo-600 rounded-full" />
           <div className="w-1.5 h-4 bg-indigo-600 rounded-full" />
@@ -495,30 +495,20 @@ export const AdminDashboardPage: React.FC = () => {
             desc="Submissions will appear here once developers submit apps."
           />
         ) : (
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">App</th>
-                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
-                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Submitted</th>
-                <th className="px-6 py-3" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {recentSubs.map(sub => (
-                <tr key={sub.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-3 font-medium text-gray-900">{sub.name}</td>
-                  <td className="px-6 py-3"><StatusBadge status={sub.status} /></td>
-                  <td className="px-6 py-3 text-gray-500">{fmtDate(sub.submitted_at)}</td>
-                  <td className="px-6 py-3 text-right">
-                    <Link to={`/admin/submissions/${sub.id}`} className="text-indigo-600 hover:underline text-xs font-medium">
-                      Review
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="divide-y divide-gray-100">
+            {recentSubs.map(sub => (
+              <Link key={sub.id} to={`/admin/submissions/${sub.id}`} className="flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50 transition-colors">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-medium text-sm text-gray-900">{sub.name}</span>
+                    <StatusBadge status={sub.status} />
+                  </div>
+                  <div className="text-xs text-gray-400 mt-0.5">{sub.developer_name || `User #${sub.user_id}`} · {fmtDate(sub.submitted_at)}</div>
+                </div>
+                <span className="text-indigo-600 text-xs font-medium shrink-0">Review →</span>
+              </Link>
+            ))}
+          </div>
         )}
       </div>
     </div>
@@ -556,7 +546,7 @@ export const SubmissionsListPage: React.FC = () => {
         <p className="text-gray-500 text-sm">Review and manage app submissions from developers.</p>
       </div>
 
-      <div className="flex gap-1 bg-gray-100 rounded-lg p-1 w-fit">
+      <div className="flex gap-1 bg-gray-100 rounded-lg p-1 overflow-x-auto max-w-full scrollbar-none">
         {filters.map(f => (
           <button
             key={f}
@@ -582,41 +572,57 @@ export const SubmissionsListPage: React.FC = () => {
             desc={`No ${filter === 'all' ? '' : filter + ' '}submissions at the moment.`}
           />
         ) : (
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">App ID</th>
-                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Name</th>
-                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Developer</th>
-                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
-                <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Submitted</th>
-                <th className="px-6 py-3" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
+          <>
+            {/* Mobile cards */}
+            <div className="md:hidden divide-y divide-gray-100">
               {submissions.map(sub => (
-                <tr key={sub.id} className="hover:bg-gray-50 transition-colors">
-                  <td className="px-6 py-3 font-mono text-xs text-gray-500">{sub.app_id}</td>
-                  <td className="px-6 py-3 font-medium text-gray-900">{sub.name}</td>
-                  <td className="px-6 py-3">
-                    <Link to={`/admin/users/${sub.user_id}`} className="text-sm text-gray-700 hover:text-indigo-600 hover:underline font-medium">
-                      {sub.developer_name || `User #${sub.user_id}`}
-                    </Link>
-                  </td>
-                  <td className="px-6 py-3"><StatusBadge status={sub.status} /></td>
-                  <td className="px-6 py-3 text-gray-500">{fmtDate(sub.submitted_at)}</td>
-                  <td className="px-6 py-3 text-right">
-                    <Link
-                      to={`/admin/submissions/${sub.id}`}
-                      className="text-indigo-600 hover:underline text-xs font-medium"
-                    >
-                      Review
-                    </Link>
-                  </td>
-                </tr>
+                <Link key={sub.id} to={`/admin/submissions/${sub.id}`} className="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition-colors">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-medium text-gray-900 text-sm">{sub.name}</span>
+                      <StatusBadge status={sub.status} />
+                    </div>
+                    <div className="text-xs text-gray-400 font-mono truncate mt-0.5">{sub.app_id}</div>
+                    <div className="text-xs text-gray-500 mt-0.5">{sub.developer_name || `User #${sub.user_id}`} · {fmtDate(sub.submitted_at)}</div>
+                  </div>
+                  <ChevronLeft size={16} className="text-gray-300 rotate-180 shrink-0" />
+                </Link>
               ))}
-            </tbody>
-          </table>
+            </div>
+            {/* Desktop table */}
+            <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50">
+                <tr>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">App ID</th>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Name</th>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Developer</th>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Status</th>
+                  <th className="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Submitted</th>
+                  <th className="px-6 py-3" />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {submissions.map(sub => (
+                  <tr key={sub.id} className="hover:bg-gray-50 transition-colors">
+                    <td className="px-6 py-3 font-mono text-xs text-gray-500">{sub.app_id}</td>
+                    <td className="px-6 py-3 font-medium text-gray-900">{sub.name}</td>
+                    <td className="px-6 py-3">
+                      <Link to={`/admin/users/${sub.user_id}`} className="text-sm text-gray-700 hover:text-indigo-600 hover:underline font-medium">
+                        {sub.developer_name || `User #${sub.user_id}`}
+                      </Link>
+                    </td>
+                    <td className="px-6 py-3"><StatusBadge status={sub.status} /></td>
+                    <td className="px-6 py-3 text-gray-500">{fmtDate(sub.submitted_at)}</td>
+                    <td className="px-6 py-3 text-right">
+                      <Link to={`/admin/submissions/${sub.id}`} className="text-indigo-600 hover:underline text-xs font-medium">Review</Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            </div>
+          </>
         )}
       </div>
     </div>
@@ -925,26 +931,26 @@ export const SubmissionDetailsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex items-center gap-4">
+      <div>
+        <Link to="/admin/submissions" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-3">
+          <ChevronLeft size={14} /> Back to Submissions
+        </Link>
+        <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
           {sub.icon ? (
-            <img src={sub.icon} alt={sub.name} className="w-16 h-16 rounded-xl border border-gray-200 object-contain bg-white" />
+            <img src={sub.icon} alt={sub.name} className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl border border-gray-200 object-contain bg-white shrink-0" />
           ) : (
-            <div className="w-16 h-16 rounded-xl border border-gray-200 bg-gray-100 flex items-center justify-center text-gray-400">
-              <Package size={28} />
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl border border-gray-200 bg-gray-100 flex items-center justify-center text-gray-400 shrink-0">
+              <Package size={26} />
             </div>
           )}
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">{sub.name}</h1>
-            <div className="flex items-center gap-2 mt-1">
-              <code className="text-xs bg-gray-100 px-2 py-0.5 rounded text-gray-500">{sub.app_id}</code>
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 truncate">{sub.name}</h1>
+            <div className="flex items-center gap-2 mt-1 flex-wrap">
+              <code className="text-xs bg-gray-100 px-2 py-0.5 rounded text-gray-500 break-all">{sub.app_id}</code>
               <StatusBadge status={sub.status} />
             </div>
           </div>
         </div>
-        <Link to="/admin/submissions" className="text-sm text-gray-500 hover:text-gray-700 mt-1">
-          ← Back
-        </Link>
       </div>
 
       {actionSuccess && (
@@ -1285,6 +1291,7 @@ export const ReviewHistoryPage: React.FC = () => {
             desc="Reviewed submissions will appear here."
           />
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50">
               <tr>
@@ -1309,6 +1316,7 @@ export const ReviewHistoryPage: React.FC = () => {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>
@@ -2056,22 +2064,22 @@ export const DeveloperPortalPage: React.FC = () => {
             </div>
           )}
 
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               value={newKeyName}
               onChange={e => setNewKeyName(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleCreateKey()}
               placeholder="Key name (e.g. CI/CD)"
-              className="flex-1 px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="flex-1 px-3 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <button
               onClick={handleCreateKey}
               disabled={keyCreateLoading || !newKeyName.trim()}
-              className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 flex items-center gap-1.5 transition-colors"
+              className="px-4 py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 flex items-center justify-center gap-1.5 transition-colors"
             >
               <Plus size={14} />
-              Create
+              Create Key
             </button>
           </div>
 
@@ -2080,7 +2088,8 @@ export const DeveloperPortalPage: React.FC = () => {
           ) : keys.length === 0 ? (
             <p className="text-sm text-gray-400 text-center py-4">No API keys yet.</p>
           ) : (
-            <table className="w-full text-sm">
+            <div className="overflow-x-auto">
+          <table className="w-full text-sm">
               <thead className="bg-gray-50">
                 <tr>
                   <th className="text-left px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase">Name</th>
@@ -2116,6 +2125,7 @@ export const DeveloperPortalPage: React.FC = () => {
                 ))}
               </tbody>
             </table>
+          </div>
           )}
         </div>
       </section>
@@ -2418,7 +2428,7 @@ flatpak-builder --force-clean --repo=repo build-dir ${submitResult.app_id}.yml
 
           <div>
             <label className="block text-xs font-semibold text-gray-600 mb-2">Screenshots</label>
-            <div className="flex gap-2 mb-2">
+            <div className="flex flex-col sm:flex-row gap-2 mb-2">
               <input
                 value={screenshotUrl}
                 onChange={e => setScreenshotUrl(e.target.value)}
@@ -2475,32 +2485,25 @@ flatpak-builder --force-clean --repo=repo build-dir ${submitResult.app_id}.yml
               desc="Submit your first app above."
             />
           ) : (
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase">App Name</th>
-                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase">Status</th>
-                  <th className="text-left px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase">Submitted</th>
-                  <th className="px-4 py-2.5" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {mySubs.map(sub => (
-                  <tr key={sub.id} className="hover:bg-gray-50 cursor-pointer" onClick={() => navigate(`/developer/submissions/${sub.id}`)}>
-                    <td className="px-4 py-3 font-medium text-gray-900">{sub.name}</td>
-                    <td className="px-4 py-3"><StatusBadge status={sub.status} /></td>
-                    <td className="px-4 py-3 text-gray-500">{fmtDate(sub.submitted_at)}</td>
-                    <td className="px-4 py-3 text-right">
-                      {sub.status === 'rejected' && (
-                        <span className="text-xs text-red-600 mr-3">
-                          {sub.rejection_reason ? `Reason: ${sub.rejection_reason}` : 'Rejected'}
-                        </span>
+            <div className="divide-y divide-gray-100 -mx-6">
+              {mySubs.map(sub => (
+                <div key={sub.id} className="px-6 py-3.5 hover:bg-gray-50 cursor-pointer transition-colors" onClick={() => navigate(`/developer/submissions/${sub.id}`)}>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-medium text-gray-900 text-sm">{sub.name}</span>
+                        <StatusBadge status={sub.status} />
+                      </div>
+                      <div className="text-xs text-gray-400 mt-0.5">{fmtDate(sub.submitted_at)}</div>
+                      {sub.status === 'rejected' && sub.rejection_reason && (
+                        <div className="text-xs text-red-600 mt-1 truncate">Reason: {sub.rejection_reason}</div>
                       )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+                    <ChevronLeft size={16} className="text-gray-300 rotate-180 shrink-0" />
+                  </div>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       </section>
@@ -2754,7 +2757,8 @@ export const UsersPage: React.FC = () => {
         <p className="text-gray-500 text-sm mt-1">{users.length} registered users</p>
       </div>
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-        <table className="w-full">
+        <div className="overflow-x-auto">
+          <table className="w-full">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
               <th className="text-left px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">User</th>
@@ -2815,6 +2819,7 @@ export const UsersPage: React.FC = () => {
             ))}
           </tbody>
         </table>
+          </div>
         {users.length === 0 && <div className="text-center py-12 text-gray-400">No users found.</div>}
       </div>
     </div>
@@ -3228,6 +3233,7 @@ build-commands:
         {/* Scoring table */}
         <h3 className="text-sm font-semibold text-gray-800 mb-3">Risk Score Table</h3>
         <div className="overflow-x-auto rounded-lg border border-gray-200 mb-5">
+          <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead className="bg-gray-50">
               <tr>
@@ -3252,6 +3258,7 @@ build-commands:
               ))}
             </tbody>
           </table>
+          </div>
         </div>
 
         {/* What gets checked */}
@@ -3381,6 +3388,7 @@ export const AdminDeveloperProfilePage: React.FC = () => {
         {profile.submissions.length === 0 ? (
           <div className="p-6 text-sm text-gray-400 italic">No submissions yet.</div>
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50">
               <tr>
@@ -3417,6 +3425,7 @@ export const AdminDeveloperProfilePage: React.FC = () => {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>
@@ -3718,6 +3727,7 @@ export const AdminAppsPage: React.FC = () => {
         ) : apps.length === 0 ? (
           <EmptyState icon={<Package size={40} />} title="No apps found" desc={`No ${statusFilter === 'all' ? '' : statusFilter + ' '}apps match your search.`} />
         ) : (
+          <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-gray-50">
               <tr>
@@ -3761,6 +3771,7 @@ export const AdminAppsPage: React.FC = () => {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
       <p className="text-xs text-gray-400">{apps.length} app{apps.length !== 1 ? 's' : ''} shown</p>
